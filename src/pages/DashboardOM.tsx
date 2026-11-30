@@ -665,7 +665,8 @@ const DashboardOM = () => {
   // Metrics calculated from baseFilteredData (independent of card clicks)
   const metrics = useMemo(() => {
     const regularData = baseFilteredData.filter((item) => item.tipoSetor !== "EXTRA LOTAÇÃO");
-    const totalTMFT = regularData.length;
+    // A TMFT não possui graduação acadêmica: com esse filtro ativo, não há vagas previstas correspondentes.
+    const totalTMFT = selectedGradAcadFilter.length > 0 ? 0 : regularData.length;
 
     // EFETIVO: quando há filtros de corpo/quadro/posto, conta ocupados pelo campo EFE correspondente
     // Aplica os mesmos filtros (OM, Opção, Search) mas usa corpoEfe/quadroEfe/postoEfe ao invés de TMFT
