@@ -1,6 +1,21 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter } from "./utils";
+import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, normalizeEmptyPlaceholder, normalizeGraduacaoFields, canonicalizeSpecialty } from "./utils";
+
+test("xxxxx e X espaçados são campos vazios, sem apagar valores reais ou a fonte", () => {
+  for (const value of ["xxxxx", "XXXXX", " x x x ", "X", "x\tX x"]) {
+    assert.equal(normalizeEmptyPlaceholder(value), "");
+  }
+  assert.equal(normalizeEmptyPlaceholder("XAVIER"), "XAVIER");
+  assert.equal(normalizeEmptyPlaceholder("CT"), "CT");
+  const source = { postoEfe: "x x x", corpoTmft: "xxxxx", nome: "XXXXX", ocupado: true };
+  const [normalized] = normalizeGraduacaoFields([source]);
+  assert.deepEqual(normalized, { postoEfe: "", corpoTmft: "", nome: "", ocupado: false });
+  assert.equal(source.postoEfe, "x x x");
+  assert.equal(source.ocupado, true);
+  assert.equal(normalizeVinculo("xxxxx"), normalizeVinculo(""));
+  assert.equal(canonicalizeSpecialty("x x x"), canonicalizeSpecialty(""));
+});
 
 describe("Conformidade de vínculos na NEO", () => {
   test("EN CARREIRA tem dois efetivos nas três vagas CARREIRA", () => {

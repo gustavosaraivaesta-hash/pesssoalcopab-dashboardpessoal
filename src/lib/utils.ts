@@ -5,11 +5,18 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Source placeholders made only of X (including spaced X) mean empty. */
+export function normalizeEmptyPlaceholder(value: string | undefined | null): string {
+  if (value == null) return "";
+  return /^(?:x\s*)+$/i.test(value.trim()) ? "" : value;
+}
+
 /**
  * Normalize graduation rank variants:
  * "1°SG"/"1ºSG" -> "1SG", same for 2 and 3. Preserves suffixes.
  */
 export function normalizeGraduacao(val: string | undefined | null): string {
+  val = normalizeEmptyPlaceholder(val);
   if (!val) return "";
   return String(val)
     .trim()
@@ -49,7 +56,7 @@ const parseQuadroRankQuadroName = (value: string): { rank: string; quadro: strin
 };
 
 /**
- * Apply normalizeGraduacao to all known graduation fields on a record (non-mutating).
+ * Clear X placeholders and normalize known graduation fields (non-mutating).
  */
 export function normalizeGraduacaoFields<T extends Record<string, any>>(items: T[]): T[] {
   if (!Array.isArray(items)) return items;
@@ -58,6 +65,13 @@ export function normalizeGraduacaoFields<T extends Record<string, any>>(items: T
     if (!it) return it;
     let changed = false;
     const out: any = { ...it };
+    for (const [field, value] of Object.entries(out)) {
+      if (typeof value === "string" && normalizeEmptyPlaceholder(value) !== value) {
+        out[field] = "";
+        changed = true;
+        if (field === "nome" && typeof out.ocupado === "boolean") out.ocupado = false;
+      }
+    }
     for (const f of fields) {
       if (typeof out[f] === "string") {
         const n = normalizeGraduacao(out[f]);
@@ -276,7 +290,7 @@ const SPECIALTY_CANONICAL: Record<string, string> = {
 };
 
 export function canonicalizeSpecialty(code: string | undefined | null): string {
-  const c = (code || "").trim().toUpperCase();
+  const c = normalizeEmptyPlaceholder(code).trim().toUpperCase();
   if (!c || c === "-") return "SEM ESPECIALIDADE";
   return SPECIALTY_CANONICAL[c] || c;
 }
@@ -288,7 +302,7 @@ export function canonicalizeSpecialty(code: string | undefined | null): string {
  * Different normalized vínculos are divergent, including CARREIRA vs RM2.
  */
 export function normalizeVinculo(value?: string): string {
-  const option = (value || "").trim().toUpperCase();
+  const option = normalizeEmptyPlaceholder(value).trim().toUpperCase();
   if (!option || option === "-") return "CARREIRA";
   if (option === "RM1" || option === "RM-1") return "TTC";
   if (option === "RM-2") return "RM2";

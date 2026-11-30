@@ -1,5 +1,7 @@
 # Project Rules
 
+- Normalize X-only source placeholders in the shared client record normalizer before filters and exports; keep source records untouched so cached and fresh personnel data behave identically.
+
 - Keep specialty redistribution in pure client-side analysis functions with ephemeral simulation state; use existing authenticated, OM-scoped read functions only, so proposals never mutate source data. Match category, canonical specialty, normalized vínculo and officer corpo (posto/graduação never separates profiles in realocation matching); count actual profiles independently of planned slots, including SEM NEO and excluding auxiliary licenses/highlights.
 - Generate realocation PDFs from a read-only snapshot of the filtered balances and remaining suggestions, label the full simulation sequence separately, and use the shared PDF preview before download so exports never write source data.
 
