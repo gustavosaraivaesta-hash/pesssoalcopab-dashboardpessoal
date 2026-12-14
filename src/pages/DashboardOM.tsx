@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { isForaDaNeo, formatMilitarNameWithOpcao, normalizeGraduacaoFields, stripRankPrefixFromName, formatAtTotal, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter } from "@/lib/utils";
+import { isForaDaNeo, formatMilitarNameWithOpcao, normalizeGraduacaoFields, normalizeEmptyPlaceholder, stripRankPrefixFromName, formatAtTotal, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter } from "@/lib/utils";
 
 import {
   BarChart,
@@ -352,7 +352,11 @@ const DashboardOM = () => {
     const opcoes = [...new Set(data.map((item: any) => item.opcaoTmft).filter(Boolean))];
 
     setAvailableOMs(getAvailableOMsForUser(oms as string[]));
-    setAvailableQuadros((rawResult.quadros || []).filter((q: string) => q && q.trim() !== "" && q !== "-"));
+    setAvailableQuadros(
+      (rawResult.quadros || [])
+        .map((q: string) => normalizeEmptyPlaceholder(q).trim())
+        .filter((q: string) => q !== "" && q !== "-"),
+    );
     // Extrair postos disponíveis (postoEfe) para oficiais
     const normalizePostoFilter = (posto: string) => {
       if (posto === "1TEN") return "1T";
