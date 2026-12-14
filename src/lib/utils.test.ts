@@ -3,7 +3,7 @@ import { strict as assert } from "node:assert";
 import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, normalizeEmptyPlaceholder, normalizeGraduacaoFields, canonicalizeSpecialty } from "./utils";
 
 test("xxxxx e X espaçados são campos vazios, sem apagar valores reais ou a fonte", () => {
-  for (const value of ["xxxxx", "XXXXX", " x x x ", "X", "x\tX x"]) {
+  for (const value of ["xxxxxx", "xxxxx", "XXXXX", " x x x ", "X", "x\tX x"]) {
     assert.equal(normalizeEmptyPlaceholder(value), "");
   }
   assert.equal(normalizeEmptyPlaceholder("XAVIER"), "XAVIER");
