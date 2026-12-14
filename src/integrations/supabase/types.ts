@@ -21,16 +21,17 @@ export type Database = {
           archived_by: string
           id: string
           om: string
-          personnel_data: Json
+          personnel_data: NonNullable<Json>
           request_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: Database["public"]["Enums"]["request_type"]
           archived_at?: string
           archived_by: string
           id?: string
           om: string
-          personnel_data: Json
+          personnel_data: NonNullable<Json>
           request_id?: string | null
         }
         Update: {
@@ -39,7 +40,7 @@ export type Database = {
           archived_by?: string
           id?: string
           om?: string
-          personnel_data?: Json
+          personnel_data?: NonNullable<Json>
           request_id?: string | null
         }
         Relationships: [
@@ -58,7 +59,7 @@ export type Database = {
           id: string
           justification: string
           original_data: Json | null
-          personnel_data: Json
+          personnel_data: NonNullable<Json>
           request_type: Database["public"]["Enums"]["request_type"]
           requested_by: string
           requesting_om: string
@@ -69,12 +70,13 @@ export type Database = {
           target_om: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           justification: string
           original_data?: Json | null
-          personnel_data: Json
+          personnel_data: NonNullable<Json>
           request_type: Database["public"]["Enums"]["request_type"]
           requested_by: string
           requesting_om: string
@@ -90,7 +92,7 @@ export type Database = {
           id?: string
           justification?: string
           original_data?: Json | null
-          personnel_data?: Json
+          personnel_data?: NonNullable<Json>
           request_type?: Database["public"]["Enums"]["request_type"]
           requested_by?: string
           requesting_om?: string
@@ -110,6 +112,7 @@ export type Database = {
           om: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -131,6 +134,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
