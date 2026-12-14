@@ -152,10 +152,18 @@ const SHEET_CONFIGS = [
 // OMs allowed for CSUPAB role
 const CSUPAB_ALLOWED_OMS = new Set(['CSUPAB', 'DEPCMRJ', 'DEPFMRJ', 'DEPMSMRJ', 'DEPSIMRJ', 'DEPSMRJ', 'CDU-BAMRJ', 'CDU-1DN']);
 
+// OMs ocultas para o login do COPAB
+const COPAB_EXCLUDED_OMS = new Set(['COMRJ', 'DABM']);
+
 // Get allowed OMs based on user role
 function getAllowedOMsForRole(role: string): string[] | 'all' {
-  // COPAB sees everything
-  if (role === 'COPAB' || role === 'DABM') return 'all';
+  // COPAB vê tudo, exceto COMRJ e DAbM
+  if (role === 'COPAB') {
+    return SHEET_CONFIGS.map((config) => config.omName).filter((name) => !COPAB_EXCLUDED_OMS.has(name.toUpperCase()));
+  }
+
+  // DAbM vê tudo
+  if (role === 'DABM') return 'all';
   
   // CSUPAB sees specific OMs under its command
   if (role === 'CSUPAB') return [...CSUPAB_ALLOWED_OMS];

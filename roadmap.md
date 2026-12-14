@@ -15,3 +15,4 @@
 - [x] Corrigir o filtro CN no painel de Oficiais para exibir os dois registros correspondentes.
 - [x] Fazer Destaques/Licenças respeitarem todos os filtros selecionados no painel de Oficiais.
 - [x] Incluir aniversários informados com ano de dois dígitos, normalizando-os para o ano completo.
+- [x] Ocultar COMRJ e DAbM no login do COPAB; DAbM vê todas as OMs e COMRJ só a própria (3 testes aprovados; conferido na tela de Filtros com a conta copab).

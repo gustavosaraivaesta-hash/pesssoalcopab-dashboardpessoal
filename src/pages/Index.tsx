@@ -20,7 +20,7 @@ import { getUniqueValues, mockMilitaryData } from "@/data/mockData";
 import militaryBg from "@/assets/copab-background.jpg";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { getAllowedOMs, getAvailableOMsForUser, filterDataForCurrentUser } from "@/lib/auth";
+import { getAllowedOMs, getAvailableOMsForUser, filterDataForCurrentUser, isOMVisibleForUser } from "@/lib/auth";
 import { useOfflineCache, useOnlineStatus } from "@/hooks/useOfflineCache";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -249,10 +249,16 @@ const Index = () => {
 
   const filterRawForCurrentUser = (arr: any[]) => {
     const allowedOMs = getAllowedOMs();
-    if (allowedOMs === "all") return arr;
+    const visible =
+      allowedOMs === "all"
+        ? arr
+        : arr.filter((item: any) =>
+            new Set(allowedOMs.map((o) => String(o || "").toUpperCase())).has(
+              String(item?.om || "").toUpperCase(),
+            ),
+          );
 
-    const allowedUpper = new Set(allowedOMs.map((o) => String(o || "").toUpperCase()));
-    return arr.filter((item: any) => allowedUpper.has(String(item?.om || "").toUpperCase()));
+    return visible.filter((item: any) => isOMVisibleForUser(String(item?.om || "")));
   };
 
   const fetchData = async (showToast = false, isBackground = false) => {

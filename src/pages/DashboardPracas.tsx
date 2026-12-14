@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { openPdfPreview } from "@/lib/pdfPreview";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { getAllowedOMs, getAvailableOMsForUser } from "@/lib/auth";
+import { getAllowedOMs, getAvailableOMsForUser, isOMVisibleForUser } from "@/lib/auth";
 import { useOfflineCache, useOnlineStatus } from "@/hooks/useOfflineCache";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -229,8 +229,8 @@ const DashboardPracas = () => {
     if (cachedData) {
       const allowedOMs = getAllowedOMs();
       const filterByOM = (arr: any[]): any[] => {
-        if (allowedOMs === "all") return arr;
-        return arr.filter((item: any) => allowedOMs.includes(item.om));
+        const visible = allowedOMs === "all" ? arr : arr.filter((item: any) => allowedOMs.includes(item.om));
+        return visible.filter((item: any) => isOMVisibleForUser(String(item?.om || "")));
       };
 
       const data = normalizeGraduacaoFields(filterByOM(cachedData.data || [])) as PersonnelRecord[];
@@ -353,8 +353,8 @@ const DashboardPracas = () => {
         console.log("DashboardPracas - unique OMs in data:", [...new Set(rawData.map((item: any) => item.om))]);
 
         const filterByOM = (arr: any[]): any[] => {
-          if (allowedOMs === "all") return arr;
-          return arr.filter((item: any) => allowedOMs.includes(item.om));
+          const visible = allowedOMs === "all" ? arr : arr.filter((item: any) => allowedOMs.includes(item.om));
+          return visible.filter((item: any) => isOMVisibleForUser(String(item?.om || "")));
         };
 
         const data = normalizeGraduacaoFields(filterByOM(rawData)) as PersonnelRecord[];

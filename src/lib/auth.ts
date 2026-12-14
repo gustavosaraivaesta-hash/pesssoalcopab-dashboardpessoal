@@ -3,7 +3,12 @@ import { supabase } from "@/integrations/supabase/client";
 // User access control configuration based on roles
 export interface UserAccess {
   allowedOMs: string[] | "all";
+  /** OMs that stay hidden even when allowedOMs is "all". */
+  excludedOMs?: string[];
 }
+
+// OMs that the COPAB login must not see
+export const COPAB_EXCLUDED_OMS = ["COMRJ", "DABM"];
 
 // All available OMs in the system
 export const ALL_OMS = [
@@ -25,9 +30,10 @@ export const ALL_OMS = [
 const CSUPAB_OMS = ["CSUPAB", "DEPFMRJ", "DEPMSMRJ", "DEPSIMRJ", "CDU-BAMRJ", "CDU-1DN"];
 
 export const USER_ACCESS_CONFIG: Record<string, UserAccess> = {
-  // COPAB sees everything
+  // COPAB vê tudo, exceto COMRJ e DAbM
   COPAB: {
     allowedOMs: "all",
+    excludedOMs: COPAB_EXCLUDED_OMS,
   },
   // CSUPAB sees its subordinate OMs
   CSUPAB: {
@@ -121,13 +127,28 @@ export const getAllowedOMs = (): string[] | "all" => {
   return result;
 };
 
+// OMs the current role must not see, even when it has access to everything
+export const getExcludedOMs = (): string[] => {
+  const currentRole = getCachedUserRole();
+  if (!currentRole) return [];
+  return USER_ACCESS_CONFIG[currentRole]?.excludedOMs || [];
+};
+
+export const isOMVisibleForUser = (om: string): boolean => {
+  const excluded = new Set(getExcludedOMs().map((o) => String(o || "").toUpperCase()));
+  return !excluded.has(String(om || "").toUpperCase());
+};
+
 export const getAvailableOMsForUser = (allOMs: string[]): string[] => {
   const allowedOMs = getAllowedOMs();
-  if (allowedOMs === "all") return allOMs;
-  if (allowedOMs.length === 0) return [];
+  const visible =
+    allowedOMs === "all"
+      ? allOMs
+      : allowedOMs.length === 0
+        ? []
+        : allOMs.filter((om) => new Set(allowedOMs.map((o) => o.toUpperCase())).has(om.toUpperCase()));
 
-  const allowedUpper = new Set(allowedOMs.map((o) => o.toUpperCase()));
-  return allOMs.filter((om) => allowedUpper.has(om.toUpperCase()));
+  return visible.filter((om) => isOMVisibleForUser(om));
 };
 
 export const filterDataByAllowedOMs = <T extends { om: string }>(
@@ -143,7 +164,7 @@ export const filterDataByAllowedOMs = <T extends { om: string }>(
 
 export const filterDataForCurrentUser = <T extends { om: string }>(data: T[]): T[] => {
   const allowedOMs = getAllowedOMs();
-  return filterDataByAllowedOMs(data, allowedOMs);
+  return filterDataByAllowedOMs(data, allowedOMs).filter((item) => isOMVisibleForUser(item.om));
 };
 
 // Check if user is authenticated
