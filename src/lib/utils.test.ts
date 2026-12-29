@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, normalizeEmptyPlaceholder, normalizeGraduacaoFields, canonicalizeSpecialty, uniqueFilterValues } from "./utils";
+import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, normalizeEmptyPlaceholder, normalizeGraduacao, normalizeGraduacaoFields, canonicalizeSpecialty, uniqueFilterValues } from "./utils";
 
 test("listas de filtro descartam marcadores X, vazios e traços", () => {
   assert.deepEqual(
@@ -22,6 +22,30 @@ test("xxxxx e X espaçados são campos vazios, sem apagar valores reais ou a fon
   assert.equal(source.ocupado, true);
   assert.equal(normalizeVinculo("xxxxx"), normalizeVinculo(""));
   assert.equal(canonicalizeSpecialty("x x x"), canonicalizeSpecialty(""));
+});
+
+test("MN-E é somado em MN sem alterar o total de registros", () => {
+  for (const value of ["MN-E", "mn-e", "MN E", "MNE", "MN–E", "MN - E"]) {
+    assert.equal(normalizeGraduacao(value), "MN");
+  }
+  assert.equal(normalizeGraduacao("MN"), "MN");
+  assert.equal(normalizeGraduacao("MN-EF"), "MN-EF");
+
+  const source = [
+    { postoTmft: "MN", postoEfe: "MN", nome: "MILITAR A" },
+    { postoTmft: "MN-E", postoEfe: "mn-e", nome: "MILITAR B" },
+  ];
+  const normalized = normalizeGraduacaoFields(source);
+  assert.deepEqual(normalized.map((item) => item.postoEfe), ["MN", "MN"]);
+  assert.deepEqual(normalized.map((item) => item.postoTmft), ["MN", "MN"]);
+  assert.equal(normalized.length, source.length);
+  assert.equal(source[1].postoEfe, "mn-e");
+
+  const totals = normalized.reduce<Record<string, number>>((acc, item) => {
+    acc[item.postoEfe] = (acc[item.postoEfe] || 0) + 1;
+    return acc;
+  }, {});
+  assert.deepEqual(totals, { MN: 2 });
 });
 
 describe("Conformidade de vínculos na NEO", () => {

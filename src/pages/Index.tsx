@@ -21,7 +21,7 @@ import militaryBg from "@/assets/copab-background.jpg";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getAllowedOMs, getAvailableOMsForUser, filterDataForCurrentUser, isOMVisibleForUser } from "@/lib/auth";
-import { uniqueFilterValues } from "@/lib/utils";
+import { normalizeGraduacao, normalizeGraduacaoFields, uniqueFilterValues } from "@/lib/utils";
 import { useOfflineCache, useOnlineStatus } from "@/hooks/useOfflineCache";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -206,7 +206,7 @@ const Index = () => {
       // TMFT: conta a posição pelo postoTmft
       const postoTmftRaw = String(person.postoTmft || "").trim();
       if (postoTmftRaw) {
-        const graduacaoTmft = categoria === "OFICIAIS" ? normalizePostoOficiais(postoTmftRaw) : postoTmftRaw;
+        const graduacaoTmft = categoria === "OFICIAIS" ? normalizePostoOficiais(postoTmftRaw) : normalizeGraduacao(postoTmftRaw);
         const especialidadeTmft = String(person.quadroTmft || person.especialidadeTmft || "").trim();
         if (graduacaoTmft) {
           const g = ensureGroup(om, graduacaoTmft, especialidadeTmft);
@@ -218,7 +218,7 @@ const Index = () => {
       if (ocupado) {
         const postoEfeRaw = String(person.postoEfe || person.postoTmft || "").trim();
         const graduacaoEfe =
-          categoria === "OFICIAIS" ? normalizePostoOficiais(postoEfeRaw) : postoEfeRaw;
+          categoria === "OFICIAIS" ? normalizePostoOficiais(postoEfeRaw) : normalizeGraduacao(postoEfeRaw);
         const especialidadeEfe = String(
           person.quadroEfe || person.especialidadeEfe || person.quadroTmft || person.especialidadeTmft || "",
         ).trim();
@@ -259,7 +259,9 @@ const Index = () => {
             ),
           );
 
-    return visible.filter((item: any) => isOMVisibleForUser(String(item?.om || "")));
+    return normalizeGraduacaoFields(
+      visible.filter((item: any) => isOMVisibleForUser(String(item?.om || ""))),
+    );
   };
 
   const fetchData = async (showToast = false, isBackground = false) => {
@@ -273,7 +275,9 @@ const Index = () => {
       const cachedData = getFromCache();
       if (cachedData && cachedData.length > 0) {
         console.log("Loading COpAb data from cache:", cachedData.length, "records");
-        const filteredByAccess = filterDataForCurrentUser(cachedData.map((item) => ({ ...item, om: normalizeOMName(item.om) })));
+        const filteredByAccess = filterDataForCurrentUser(
+          normalizeGraduacaoFields(cachedData.map((item) => ({ ...item, om: normalizeOMName(item.om) }))),
+        );
         setMilitaryData(filteredByAccess);
         setRawPersonnel({ pracas: [], oficiais: [] });
         setIsUsingCache(true);
@@ -367,8 +371,12 @@ const Index = () => {
       const oficiaisLic = ((oficiaisResponse as any)?.data?.licencas || []).map((r: any) => ({ ...r, _categoria: "OFICIAIS" as const }));
       const oficiaisDest = ((oficiaisResponse as any)?.data?.destaques || []).map((r: any) => ({ ...r, _categoria: "OFICIAIS" as const }));
       setLicencasDestaques({
-        licencas: [...pracasLic, ...oficiaisLic].map((r) => ({ ...r, om: normalizeOMName(r?.om) })),
-        destaques: [...pracasDest, ...oficiaisDest].map((r) => ({ ...r, om: normalizeOMName(r?.om) })),
+        licencas: normalizeGraduacaoFields(
+          [...pracasLic, ...oficiaisLic].map((r) => ({ ...r, om: normalizeOMName(r?.om) })),
+        ),
+        destaques: normalizeGraduacaoFields(
+          [...pracasDest, ...oficiaisDest].map((r) => ({ ...r, om: normalizeOMName(r?.om) })),
+        ),
       });
 
       if (allMilitaryData.length > 0) {
@@ -410,7 +418,7 @@ const Index = () => {
         const cachedData = getFromCache();
         if (cachedData && cachedData.length > 0) {
           console.log("Exception - loading from cache");
-          const filteredByAccess = filterDataForCurrentUser(cachedData);
+          const filteredByAccess = filterDataForCurrentUser(normalizeGraduacaoFields(cachedData));
           setMilitaryData(filteredByAccess);
           setIsUsingCache(true);
           toast.warning("Erro ao conectar - usando dados do cache");
@@ -434,7 +442,7 @@ const Index = () => {
     // Show cached data instantly
     const cachedData = getFromCache();
     if (cachedData && cachedData.length > 0) {
-      const filteredByAccess = filterDataForCurrentUser(cachedData);
+      const filteredByAccess = filterDataForCurrentUser(normalizeGraduacaoFields(cachedData));
       setMilitaryData(filteredByAccess);
       setRawPersonnel({ pracas: [], oficiais: [] });
       setIsUsingCache(true);

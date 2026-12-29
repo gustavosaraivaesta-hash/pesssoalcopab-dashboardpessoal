@@ -1,5 +1,6 @@
 # Tarefas
 
+- [ ] Unificar MN-E em MN na tela inicial, Praças, TTC, cache, gráficos, tabelas e exportações, preservando os totais gerais.
 - [x] Tratar XX/XXXX como vazio em qualquer planilha, em todas as telas e listas de filtro (regra confirmada pelo usuário); remover "x x x" do filtro de Graduação da tela inicial. 13 testes aprovados; lista simulada com os valores da print sem "X X X". Conferência autenticada não realizada (criação de usuário de teste recusada).
 
 - [x] Tratar qualquer sequência composta só por X como vazia e remover `x x x` da lista de Quadro dos Oficiais (testes aprovados; conferência autenticada não realizada porque a criação de usuário temporário foi recusada).

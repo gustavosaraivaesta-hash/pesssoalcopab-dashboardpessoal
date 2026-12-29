@@ -21,11 +21,20 @@ import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 
 import { differenceInYears, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { parseDataFlexivel, calcularTempoRestante, isOficial, getGradIndex, calcularIdadeAtual, formatMilitarName } from "@/lib/ttcUtils";
-import { uniqueFilterValues } from "@/lib/utils";
+import { normalizeGraduacao as normalizeSharedGraduacao, uniqueFilterValues } from "@/lib/utils";
 import { isBefore, isAfter } from "date-fns";
 import MultiSelectFilter from "@/components/dashboard/ttc/MultiSelectFilter";
 import TTCTableRow from "@/components/dashboard/ttc/TTCTableRow";
 import TTCMilitarDetailDialog from "@/components/dashboard/ttc/TTCMilitarDetailDialog";
+
+// Normalize graduation: MN-E belongs to MN; 1TEN/1 TEN/1°TEN/1TENENTE -> 1T.
+const normalizeGraduacao = (g: string) => {
+  const c = normalizeSharedGraduacao(g).trim().toUpperCase().replace(/[°º]/g, "");
+  const compact = c.replace(/\s+/g, "");
+  if (/^1T(EN(ENTE)?)?$/.test(compact)) return "1T";
+  if (/^2T(EN(ENTE)?)?$/.test(compact)) return "2T";
+  return c;
+};
 
 const DashboardTTC = () => {
   const navigate = useNavigate();
@@ -78,7 +87,10 @@ const DashboardTTC = () => {
       const data = response.data?.data || [];
       const summaryData = response.data?.summary || { total: 0, contratados: 0, vagasAbertas: 0 };
 
-      setTtcData(data);
+      setTtcData(data.map((item: TTCData) => ({
+        ...item,
+        graduacao: normalizeGraduacao(item.graduacao),
+      })));
       setSummary(summaryData);
 
       if (showToast) toast.success(`Dados TTC atualizados! ${data.length} registros.`);
@@ -128,15 +140,6 @@ const DashboardTTC = () => {
   // handleExportPDF defined below after filteredData/filteredSummary
 
 
-
-  // Normalize graduation: any 1TEN/1 TEN/1°TEN/1TENENTE -> 1T, similar for 2T
-  const normalizeGraduacao = (g: string) => {
-    const c = (g || "").trim().toUpperCase().replace(/[°º]/g, "");
-    const compact = c.replace(/\s+/g, "");
-    if (/^1T(EN(ENTE)?)?$/.test(compact)) return "1T";
-    if (/^2T(EN(ENTE)?)?$/.test(compact)) return "2T";
-    return c;
-  };
 
   // Filter options
   const filterOptions = useMemo(() => ({

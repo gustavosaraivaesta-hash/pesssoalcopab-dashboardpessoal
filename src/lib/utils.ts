@@ -24,12 +24,13 @@ export function uniqueFilterValues(values: Array<string | undefined | null>): st
 
 /**
  * Normalize graduation rank variants:
- * "1°SG"/"1ºSG" -> "1SG", same for 2 and 3. Preserves suffixes.
+ * "1°SG"/"1ºSG" -> "1SG", same for 2 and 3. MN-E belongs to MN.
+ * Preserves other suffixes.
  */
 export function normalizeGraduacao(val: string | undefined | null): string {
   val = normalizeEmptyPlaceholder(val);
   if (!val) return "";
-  return String(val)
+  const normalized = String(val)
     .trim()
     .replace(/^1\s*[º°]?\s*SG\b/i, "1SG")
     .replace(/^2\s*[º°]?\s*SG\b/i, "2SG")
@@ -37,6 +38,9 @@ export function normalizeGraduacao(val: string | undefined | null): string {
     // SO-RM1 / 2SG-RM1 / 1SG RM-1 -> SO / 2SG / 1SG
     .replace(/\s*[-\s]\s*RM\s*-?\s*1\b/i, "")
     .trim();
+
+  // MN-E (including MN E, MNE and unicode dashes) is the same category as MN.
+  return /^MN\s*(?:[-–—]\s*)?E$/i.test(normalized) ? "MN" : normalized;
 }
 
 
