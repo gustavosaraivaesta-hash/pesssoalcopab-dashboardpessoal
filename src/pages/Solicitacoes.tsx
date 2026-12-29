@@ -16,6 +16,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { normalizeEmptyPlaceholder } from "@/lib/utils";
 
 type RequestType = "INCLUSAO" | "ALTERACAO" | "EXCLUSAO";
 type RequestStatus = "PENDENTE" | "EM_ANALISE" | "APROVADO" | "REJEITADO";
@@ -102,7 +103,7 @@ export default function Solicitacoes() {
 
   // Allowed values = values already present in the NEO/efetivo data (plus officer defaults)
   const allowedValues = (() => {
-    const norm = (v?: string) => (v || "").trim().toUpperCase();
+    const norm = (v?: string) => normalizeEmptyPlaceholder(v).trim().toUpperCase();
     const quadro = new Set(["AA", "AFN", "CD", "CN", "EN", "IM", "MD", "S", "T"]);
     const opcao = new Set(["CARREIRA", "TTC", "RM2", "RM-2", "RM1", "RM-1"]);
     const posto = new Set<string>();

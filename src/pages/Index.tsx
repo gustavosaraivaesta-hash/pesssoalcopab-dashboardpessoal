@@ -21,6 +21,7 @@ import militaryBg from "@/assets/copab-background.jpg";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getAllowedOMs, getAvailableOMsForUser, filterDataForCurrentUser, isOMVisibleForUser } from "@/lib/auth";
+import { uniqueFilterValues } from "@/lib/utils";
 import { useOfflineCache, useOnlineStatus } from "@/hooks/useOfflineCache";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -534,10 +535,10 @@ const Index = () => {
       Array.from(new Set(dataByCategory.map((item) => String(item.om || "").toUpperCase()).filter(Boolean))).sort()
     );
 
-    const filteredEspecialidades = Array.from(new Set(dataByCategory.map((item) => item.especialidade).filter((e) => e && e.trim() !== "" && e !== "-"))).sort();
+    const filteredEspecialidades = uniqueFilterValues(dataByCategory.map((item) => item.especialidade)).sort();
 
     const graduacaoHierarchy = ["C ALTE", "CMG", "CF", "CC", "CT", "1T", "2T", "GM", "SO", "1SG", "2SG", "3SG", "CB", "MN"];
-    const filteredGraduacoes = Array.from(new Set(dataByCategory.map((item) => item.graduacao))).sort((a, b) => {
+    const filteredGraduacoes = uniqueFilterValues(dataByCategory.map((item) => item.graduacao)).sort((a, b) => {
       const idxA = graduacaoHierarchy.indexOf(a);
       const idxB = graduacaoHierarchy.indexOf(b);
       if (idxA === -1 && idxB === -1) return a.localeCompare(b);
@@ -546,11 +547,9 @@ const Index = () => {
       return idxA - idxB;
     });
 
-    const filteredSDPs = Array.from(new Set(dataByCategory.map((item) => item.sdp).filter(Boolean))).sort();
+    const filteredSDPs = uniqueFilterValues(dataByCategory.map((item) => item.sdp)).sort();
 
-    const filteredMeses = Array.from(
-      new Set(dataByCategory.map((item) => item.previsaoEmbarque).filter(Boolean)),
-    ).sort();
+    const filteredMeses = uniqueFilterValues(dataByCategory.map((item) => item.previsaoEmbarque)).sort();
 
     return {
       oms: filteredOMs,

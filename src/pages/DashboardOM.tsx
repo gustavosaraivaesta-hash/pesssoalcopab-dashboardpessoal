@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { isForaDaNeo, formatMilitarNameWithOpcao, normalizeGraduacaoFields, normalizeEmptyPlaceholder, stripRankPrefixFromName, formatAtTotal, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter } from "@/lib/utils";
+import { isForaDaNeo, formatMilitarNameWithOpcao, normalizeGraduacaoFields, normalizeEmptyPlaceholder, stripRankPrefixFromName, formatAtTotal, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, uniqueFilterValues } from "@/lib/utils";
 
 import {
   BarChart,
@@ -349,7 +349,7 @@ const DashboardOM = () => {
 
     // Extract unique OMs and Opcoes from filtered data
     const oms = [...new Set(data.map((item: any) => item.om).filter(Boolean))];
-    const opcoes = [...new Set(data.map((item: any) => item.opcaoTmft).filter(Boolean))];
+    const opcoes = uniqueFilterValues(data.map((item: any) => item.opcaoTmft));
 
     setAvailableOMs(getAvailableOMsForUser(oms as string[]));
     setAvailableQuadros(
@@ -363,13 +363,9 @@ const DashboardOM = () => {
       if (posto === "2TEN") return "2T";
       return posto;
     };
-    const postosFromData = [
-      ...new Set(
-        data
-          .map((item: any) => normalizePostoFilter(item.postoEfe))
-          .filter((p: string) => p && p.trim() !== "" && p !== "-"),
-      ),
-    ].sort((a, b) => {
+    const postosFromData = uniqueFilterValues(
+      data.map((item: any) => normalizePostoFilter(item.postoEfe)),
+    ).sort((a, b) => {
       const order = ["C ALTE", "CMG", "CF", "CC", "CT", "1T", "2T", "GM"];
       const indexA = order.indexOf(a);
       const indexB = order.indexOf(b);
@@ -381,24 +377,18 @@ const DashboardOM = () => {
     setAvailablePostos(postosFromData as string[]);
 
     // Extrair graduações acadêmicas disponíveis
-    const gradAcadFromData = [
-      ...new Set(
-        data
-          .map((item: any) => (item.graduacaoAcademica || "").toString().trim())
-          .filter((g: string) => g && g !== "-" && g.toUpperCase() !== "N/A"),
-      ),
-    ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const gradAcadFromData = uniqueFilterValues(
+      data.map((item: any) => (item.graduacaoAcademica || "").toString()),
+    )
+      .filter((g: string) => g.toUpperCase() !== "N/A")
+      .sort((a, b) => a.localeCompare(b, "pt-BR"));
     setAvailableGradAcad(gradAcadFromData as string[]);
     setAvailableOpcoes(opcoes as string[]);
 
     // Extrair corpos disponíveis (corpoTmft ou corpoEfe)
-    const corposFromData = [
-      ...new Set(
-        data
-          .map((item: any) => item.corpoTmft || item.corpoEfe)
-          .filter((c: string) => c && c.trim() !== "" && c !== "-"),
-      ),
-    ].sort();
+    const corposFromData = uniqueFilterValues(
+      data.map((item: any) => item.corpoTmft || item.corpoEfe),
+    ).sort();
     setAvailableCorpos(corposFromData as string[]);
 
     setLastUpdate(rawResult.lastUpdate || new Date().toLocaleTimeString("pt-BR"));

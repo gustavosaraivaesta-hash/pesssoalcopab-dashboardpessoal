@@ -1,5 +1,7 @@
 # Tarefas
 
+- [ ] Tratar XX/XXXX como vazio em qualquer planilha, em todas as telas e listas de filtro (regra confirmada pelo usuário); remover "x x x" do filtro de Graduação da tela inicial.
+
 - [x] Tratar qualquer sequência composta só por X como vazia e remover `x x x` da lista de Quadro dos Oficiais (testes aprovados; conferência autenticada não realizada porque a criação de usuário temporário foi recusada).
 
 - [x] Gerar PDF da análise de realocação com filtros, sugestões, sequência simulada e balanço; prévia e download testados com dados de teste, seis páginas conferidas sem cortes ou sobreposição (skill PDF), 12 testes aprovados.

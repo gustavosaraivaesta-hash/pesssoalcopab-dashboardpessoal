@@ -1,5 +1,6 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MilitaryData } from "@/types/military";
+import { uniqueFilterValues } from "@/lib/utils";
 
 interface PersonnelTableProps {
   data: MilitaryData[];
@@ -37,7 +38,7 @@ export const PersonnelTable = ({ data, categoria }: PersonnelTableProps) => {
     categoria === "TODOS" ? graduationOrderTodos : categoria === "PRAÇAS" ? graduationOrderPracas : graduationOrderOficiais;
 
   // Get unique graduations in specified order
-  const dataGraduations = Array.from(new Set(data.map((item) => item.graduacao))).filter(Boolean);
+  const dataGraduations = uniqueFilterValues(data.map((item) => item.graduacao));
 
   const orderedGraduations = graduationOrder.filter((grad) => data.some((item) => item.graduacao === grad));
   const extraGraduations = dataGraduations.filter((g) => !graduationOrder.includes(g)).sort();

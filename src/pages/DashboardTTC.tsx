@@ -21,6 +21,7 @@ import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 
 import { differenceInYears, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { parseDataFlexivel, calcularTempoRestante, isOficial, getGradIndex, calcularIdadeAtual, formatMilitarName } from "@/lib/ttcUtils";
+import { uniqueFilterValues } from "@/lib/utils";
 import { isBefore, isAfter } from "date-fns";
 import MultiSelectFilter from "@/components/dashboard/ttc/MultiSelectFilter";
 import TTCTableRow from "@/components/dashboard/ttc/TTCTableRow";
@@ -139,10 +140,10 @@ const DashboardTTC = () => {
 
   // Filter options
   const filterOptions = useMemo(() => ({
-    oms: Array.from(new Set(ttcData.map(d => d.om).filter(Boolean))).sort(),
-    areas: Array.from(new Set(ttcData.map(d => d.area).filter(Boolean))).sort(),
-    graduacoes: Array.from(new Set(ttcData.map(d => normalizeGraduacao(d.graduacao)).filter(Boolean))).sort(),
-    espQuadros: Array.from(new Set(ttcData.map(d => d.espQuadro).filter(Boolean))).sort(),
+    oms: uniqueFilterValues(ttcData.map(d => d.om)).sort(),
+    areas: uniqueFilterValues(ttcData.map(d => d.area)).sort(),
+    graduacoes: uniqueFilterValues(ttcData.map(d => normalizeGraduacao(d.graduacao))).sort(),
+    espQuadros: uniqueFilterValues(ttcData.map(d => d.espQuadro)).sort(),
   }), [ttcData]);
 
   // Filtered data

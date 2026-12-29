@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { isForaDaNeo, expandSpecialtyEquivalents, canonicalizeSpecialty, formatMilitarNameWithOpcao, normalizeGraduacaoFields, stripRankPrefixFromName, formatAtTotal, normalizeVinculo } from "@/lib/utils";
+import { isForaDaNeo, expandSpecialtyEquivalents, canonicalizeSpecialty, formatMilitarNameWithOpcao, normalizeGraduacaoFields, stripRankPrefixFromName, formatAtTotal, normalizeVinculo, uniqueFilterValues } from "@/lib/utils";
 import OfficerCard from "@/components/dashboard/OfficerCard";
 import { MetricsCard } from "@/components/dashboard/MetricsCard";
 
@@ -243,26 +243,17 @@ const DashboardPracas = () => {
       setCursoData(normalizeGraduacaoFields(filterByOM(cachedData.concurso || [])) as CursoRecord[]);
 
       const oms = [...new Set(data.map((item: any) => item.om).filter(Boolean))];
-      const opcoes = [...new Set(data.map((item: any) => item.opcaoTmft).filter(Boolean))];
+      const opcoes = uniqueFilterValues(data.map((item: any) => item.opcaoTmft));
       // Extrair especialidades TMFT diretamente dos dados em cache
       const DISPLAY_MAP: Record<string, string> = { AD: "ADM", QI: "QUI" };
-      const quadrosFromData = [
-        ...new Set(
-          data
-            .map((item: any) => item.quadroTmft)
-            .filter((q: string) => q && q.trim() !== "" && q !== "-" && q !== "RM2" && q !== "RM-2")
-            .map((q: string) => DISPLAY_MAP[q] || q),
-        ),
-      ];
+      const quadrosFromData = uniqueFilterValues(data.map((item: any) => item.quadroTmft))
+        .filter((q: string) => q !== "RM2" && q !== "RM-2")
+        .map((q: string) => DISPLAY_MAP[q] || q);
 
       // Extrair graduações disponíveis (postoTmft) para praças
-      const graduacoesFromData = [
-        ...new Set(
-          data
-            .map((item: any) => item.postoEfe)
-            .filter((g: string) => g && g.trim() !== "" && g !== "-" && g !== "SC"),
-        ),
-      ].sort((a, b) => {
+      const graduacoesFromData = uniqueFilterValues(data.map((item: any) => item.postoEfe))
+        .filter((g: string) => g !== "SC")
+        .sort((a, b) => {
         const order = ["SO", "SG", "CB", "MN", "SD"];
         const indexA = order.indexOf(a);
         const indexB = order.indexOf(b);
@@ -377,28 +368,19 @@ const DashboardPracas = () => {
 
         // Extract unique OMs and Opcoes from filtered data
         const oms = [...new Set(data.map((item: any) => item.om).filter(Boolean))];
-        const opcoes = [...new Set(data.map((item: any) => item.opcaoTmft).filter(Boolean))];
+        const opcoes = uniqueFilterValues(data.map((item: any) => item.opcaoTmft));
 
         setAvailableOMs(getAvailableOMsForUser(oms as string[]));
         // Extrair especialidades TMFT diretamente dos dados atuais da planilha
         const DISPLAY_MAP: Record<string, string> = { AD: "ADM", QI: "QUI" };
-        const quadrosFromData = [
-          ...new Set(
-            data
-              .map((item: any) => item.quadroTmft)
-              .filter((q: string) => q && q.trim() !== "" && q !== "-" && q !== "RM2" && q !== "RM-2")
-              .map((q: string) => DISPLAY_MAP[q] || q),
-          ),
-        ];
+        const quadrosFromData = uniqueFilterValues(data.map((item: any) => item.quadroTmft))
+          .filter((q: string) => q !== "RM2" && q !== "RM-2")
+          .map((q: string) => DISPLAY_MAP[q] || q);
         setAvailableQuadros(quadrosFromData as string[]);
         // Extrair graduações disponíveis (postoEfe) para praças
-        const graduacoesFromData = [
-          ...new Set(
-            data
-              .map((item: any) => item.postoEfe)
-              .filter((g: string) => g && g.trim() !== "" && g !== "-" && g !== "SC"),
-          ),
-        ].sort((a, b) => {
+        const graduacoesFromData = uniqueFilterValues(data.map((item: any) => item.postoEfe))
+          .filter((g: string) => g !== "SC")
+          .sort((a, b) => {
           const order = ["SO", "SG", "CB", "MN", "SD"];
           const indexA = order.indexOf(a);
           const indexB = order.indexOf(b);

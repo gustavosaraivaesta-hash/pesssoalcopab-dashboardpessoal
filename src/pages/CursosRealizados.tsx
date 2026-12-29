@@ -18,6 +18,7 @@ import { fetchCursosRealizados } from "@/lib/sheetsLive";
 import { supabase } from "@/integrations/supabase/client";
 import { isCopabLogin } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
+import { normalizeEmptyPlaceholder } from "@/lib/utils";
 import brasaoRepublica from "@/assets/brasao-republica.png";
 
 
@@ -150,16 +151,17 @@ const resolve = (
   cachedKeys?: string[],
 ) => {
   const key = normalizeName(nome);
-  let posto = pMap[key] || "";
-  let especialidade = eMap[key] || "";
-  let om = oMap[key] || "";
+  const clean = (value: string | undefined) => normalizeEmptyPlaceholder(value).trim();
+  let posto = clean(pMap[key]);
+  let especialidade = clean(eMap[key]);
+  let om = clean(oMap[key]);
   if (!posto || !especialidade || !om) {
     const keys = cachedKeys || Array.from(new Set([...Object.keys(pMap), ...Object.keys(eMap), ...Object.keys(oMap)]));
     const alt = findFuzzyKey(key, keys);
     if (alt) {
-      if (!posto) posto = pMap[alt] || "";
-      if (!especialidade) especialidade = eMap[alt] || "";
-      if (!om) om = oMap[alt] || "";
+      if (!posto) posto = clean(pMap[alt]);
+      if (!especialidade) especialidade = clean(eMap[alt]);
+      if (!om) om = clean(oMap[alt]);
     }
   }
   return { posto, especialidade, om };

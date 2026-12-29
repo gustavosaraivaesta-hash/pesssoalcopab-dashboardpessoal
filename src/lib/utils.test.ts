@@ -1,6 +1,13 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, normalizeEmptyPlaceholder, normalizeGraduacaoFields, canonicalizeSpecialty } from "./utils";
+import { isForaDaNeo, normalizeVinculo, getOfficerFilterValue, matchesOfficerVinculoFilter, normalizeEmptyPlaceholder, normalizeGraduacaoFields, canonicalizeSpecialty, uniqueFilterValues } from "./utils";
+
+test("listas de filtro descartam marcadores X, vazios e traços", () => {
+  assert.deepEqual(
+    uniqueFilterValues(["3SG", "x x x", "XXXXX", "", "  ", "-", "MN", "MN", "2TEN"]),
+    ["3SG", "MN", "2TEN"],
+  );
+});
 
 test("xxxxx e X espaçados são campos vazios, sem apagar valores reais ou a fonte", () => {
   for (const value of ["xxxxxx", "xxxxx", "XXXXX", " x x x ", "X", "x\tX x"]) {

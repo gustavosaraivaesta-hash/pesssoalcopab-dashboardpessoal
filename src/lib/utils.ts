@@ -11,6 +11,17 @@ export function normalizeEmptyPlaceholder(value: string | undefined | null): str
   return /^(?:x\s*)+$/i.test(value.trim()) ? "" : value;
 }
 
+/** Unique filter options, with X-only placeholders, blanks and dashes removed. */
+export function uniqueFilterValues(values: Array<string | undefined | null>): string[] {
+  const seen = new Set<string>();
+  for (const value of values) {
+    const clean = normalizeEmptyPlaceholder(value).trim();
+    if (!clean || clean === "-") continue;
+    seen.add(clean);
+  }
+  return [...seen];
+}
+
 /**
  * Normalize graduation rank variants:
  * "1°SG"/"1ºSG" -> "1SG", same for 2 and 3. Preserves suffixes.

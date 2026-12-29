@@ -37,7 +37,7 @@ import { fetchInspecaoSaude } from "@/lib/sheetsLive";
 import { supabase } from "@/integrations/supabase/client";
 import { isCopabLogin } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
-import { formatMilitarNameWithOpcao } from "@/lib/utils";
+import { formatMilitarNameWithOpcao, uniqueFilterValues } from "@/lib/utils";
 import MilitarFullDetailDialog from "@/components/dashboard/MilitarFullDetailDialog";
 
 
@@ -278,8 +278,7 @@ const InspecaoSaude = () => {
   }, [canViewInspecaoData]);
 
   const postos = useMemo(() => {
-    const set = new Set(inspecaoSaudeData.map((r) => r.posto));
-    return Array.from(set).sort(
+    return uniqueFilterValues(inspecaoSaudeData.map((r) => r.posto)).sort(
       (a, b) => POSTO_ORDER.indexOf(a) - POSTO_ORDER.indexOf(b),
     );
   }, [inspecaoSaudeData]);
@@ -288,7 +287,7 @@ const InspecaoSaude = () => {
     const filtered = inspecaoSaudeData.filter(
       (r) => postoFilter === "TODOS" || r.posto === postoFilter,
     );
-    return Array.from(new Set(filtered.map((r) => r.quadro))).sort();
+    return uniqueFilterValues(filtered.map((r) => r.quadro)).sort();
   }, [postoFilter, inspecaoSaudeData]);
 
   const filtered = useMemo(() => {
